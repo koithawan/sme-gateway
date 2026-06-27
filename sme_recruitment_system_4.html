@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบรับสมัคร SME — สสว.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+  :root {
+    --navy:#0D2137;--navy-mid:#163350;--teal:#007F6E;--teal-light:#00A896;
+    --gold:#C9913D;--gold-light:#E8B45A;--white:#FFFFFF;--off-white:#F7F9FC;
+    --gray-100:#EEF2F7;--gray-200:#D8E2EE;--gray-400:#8FA8C0;--gray-600:#4A6785;
+    --danger:#C0392B;--success:#1A7A4A;--purple:#6B4FBB;--radius:12px;--radius-sm:8px;
+    --shadow:0 4px 20px rgba(13,33,55,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Sarabun',sans-serif;background:#EEF3F9;color:var(--navy);font-size:15px;line-height:1.6;}
+
+  /* NAV */
+  .topnav{background:var(--navy);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3);}
+  .topnav-logo{display:flex;align-items:center;gap:12px;color:var(--white);font-weight:700;font-size:15px;}
+  .logo-badge{width:36px;height:36px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:white;}
+  .topnav-right{display:flex;align-items:center;gap:16px;color:var(--gray-400);font-size:13px;}
+  .deadline-badge{background:rgba(201,145,61,.2);border:1px solid var(--gold);color:var(--gold-light);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;}
+
+  /* HERO */
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 60%,#0F4A6B 100%);padding:40px 32px 36px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;right:-80px;top:-80px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(0,168,150,.15) 0%,transparent 70%);}
+  .hero-inner{max-width:960px;margin:0 auto;position:relative;}
+  .hero-tag{display:inline-block;background:var(--teal);color:white;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;border-radius:4px;margin-bottom:14px;}
+  .hero h1{font-size:24px;font-weight:700;color:var(--white);line-height:1.35;margin-bottom:8px;}
+  .hero-sub{color:var(--gray-400);font-size:14px;margin-bottom:20px;max-width:620px;}
+  .hero-stats{display:flex;gap:28px;}
+  .stat-item{text-align:center;}
+  .stat-num{font-size:28px;font-weight:700;color:var(--teal-light);line-height:1;}
+  .stat-num span{font-size:14px;}
+  .stat-label{font-size:11px;color:var(--gray-400);margin-top:4px;}
+  .stat-divider{width:1px;background:rgba(255,255,255,.15);align-self:stretch;}
+
+  /* MAIN LAYOUT */
+  .main{max-width:960px;margin:0 auto;padding:24px 16px 60px;display:grid;grid-template-columns:1fr 288px;gap:20px;align-items:start;}
+
+  /* STEP WIZARD */
+  .steps-bar{background:white;border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px;}
+  .steps-bar-title{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:14px;}
+  .steps-list{display:flex;gap:0;position:relative;}
+  .step-connector{flex:1;height:2px;background:var(--gray-200);align-self:center;margin:0 3px;margin-top:-18px;}
+  .step-connector.done{background:var(--success);}
+  .step-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0;}
+  .step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid var(--gray-400);color:var(--gray-400);background:white;transition:all .2s;position:relative;z-index:1;}
+  .step-item.active .step-circle{border-color:var(--teal);background:var(--teal);color:white;box-shadow:0 0 0 4px rgba(0,127,110,.15);}
+  .step-item.done .step-circle{border-color:var(--success);background:var(--success);color:white;}
+  .step-label{font-size:10px;color:var(--gray-400);font-weight:500;text-align:center;max-width:58px;}
+  .step-item.active .step-label{color:var(--teal);font-weight:600;}
+  .step-item.done .step-label{color:var(--success);}
+
+  /* CARD */
+  .card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  .card-header{padding:14px 22px;display:flex;align-items:center;gap:12px;}
+  .card-header.teal{background:linear-gradient(90deg,var(--teal) 0%,var(--teal-light) 100%);}
+  .card-header.purple{background:linear-gradient(90deg,#5B3FA8 0%,#8B6FD4 100%);}
+  .card-header.gold{background:linear-gradient(90deg,#A67520 0%,var(--gold) 100%);}
+  .card-header.navy{background:linear-gradient(90deg,var(--navy) 0%,var(--navy-mid) 100%);}
+  .card-header-icon{width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .card-header-text h2{color:white;font-size:15px;font-weight:700;}
+  .card-header-text p{color:rgba(255,255,255,.75);font-size:11px;margin-top:1px;}
+  .card-body{padding:22px;}
+
+  /* FORM */
+  .field-group{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .field-group.full{grid-template-columns:1fr;}
+  .field-group.three{grid-template-columns:1fr 1fr 1fr;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:12.5px;font-weight:600;color:var(--navy-mid);display:flex;align-items:center;gap:4px;}
+  .required{color:var(--danger);}
+  .field input,.field select,.field textarea{border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:9px 13px;font-size:13.5px;font-family:'Sarabun',sans-serif;color:var(--navy);background:var(--off-white);transition:border-color .15s,box-shadow .15s;outline:none;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);background:white;box-shadow:0 0 0 3px rgba(0,127,110,.12);}
+  .field textarea{resize:vertical;min-height:80px;}
+  .field-hint{font-size:11px;color:var(--gray-400);}
+
+  /* ONE ID FIELD */
+  .oneid-field{background:linear-gradient(135deg,rgba(107,79,187,.06) 0%,rgba(139,111,212,.04) 100%);border:1.5px solid rgba(107,79,187,.25);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:16px;}
+  .oneid-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--purple);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .oneid-input-row{display:flex;gap:10px;align-items:flex-end;}
+  .oneid-input-row input{flex:1;border:1.5px solid rgba(107,79,187,.3);border-radius:var(--radius-sm);padding:9px 13px;font-size:14px;font-family:'Sarabun',sans-serif;color:var(--navy);background:white;outline:none;}
+  .oneid-input-row input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,79,187,.12);}
+  .btn-verify{padding:9px 16px;background:var(--purple);color:white;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;white-space:nowrap;}
+  .btn-verify:hover{background:#5B3FA8;}
+  .oneid-verified{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--success);font-weight:600;}
+  .oneid-note{font-size:11px;color:var(--gray-400);margin-top:6px;}
+  .oneid-note a{color:var(--purple);text-decoration:none;}
+
+  /* SECTION DIVIDER */
+  .section-divider{display:flex;align-items:center;gap:12px;margin:18px 0 14px;}
+  .section-divider-line{flex:1;height:1px;background:var(--gray-200);}
+  .section-divider-label{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-600);white-space:nowrap;}
+
+  /* CONSENT BOX */
+  .consent-box{border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:12px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+  .consent-box.subsidy{background:linear-gradient(135deg,rgba(0,127,110,.05) 0%,rgba(0,168,150,.03) 100%);border:1.5px solid rgba(0,127,110,.2);}
+  .consent-box.subsidy:hover{border-color:var(--teal);background:rgba(0,127,110,.08);}
+  .consent-box.subsidy.checked{border-color:var(--teal);background:rgba(0,127,110,.08);}
+  .consent-box.smallorder{background:linear-gradient(135deg,rgba(201,145,61,.05) 0%,rgba(232,180,90,.03) 100%);border:1.5px solid rgba(201,145,61,.25);}
+  .consent-box.smallorder:hover{border-color:var(--gold);background:rgba(201,145,61,.08);}
+  .consent-box.smallorder.checked{border-color:var(--gold);background:rgba(201,145,61,.08);}
+  .consent-top{display:flex;align-items:flex-start;gap:12px;}
+  .consent-checkbox{width:20px;height:20px;border-radius:5px;border:2px solid var(--gray-200);background:white;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+  .consent-box.checked .consent-checkbox.teal-check{background:var(--teal);border-color:var(--teal);}
+  .consent-box.checked .consent-checkbox.gold-check{background:var(--gold);border-color:var(--gold);}
+  .consent-checkbox svg{display:none;width:12px;height:12px;}
+  .consent-box.checked .consent-checkbox svg{display:block;}
+  .consent-title{font-size:13.5px;font-weight:700;color:var(--navy);}
+  .consent-desc{font-size:12px;color:var(--gray-600);margin-top:4px;line-height:1.55;}
+  .subsidy-pills{display:flex;gap:8px;margin-top:10px;margin-left:32px;}
+  .pill{padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:700;}
+  .pill-gov{background:rgba(26,122,74,.12);color:var(--success);border:1px solid rgba(26,122,74,.25);}
+  .pill-sme{background:rgba(192,57,43,.1);color:var(--danger);border:1px solid rgba(192,57,43,.2);}
+  .smallorder-tag{display:inline-block;background:rgba(201,145,61,.15);color:#7A5A1A;border:1px solid rgba(201,145,61,.3);font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;}
+
+  /* UPLOAD */
+  .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .upload-item{border:2px dashed var(--gray-200);border-radius:var(--radius-sm);padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;background:var(--off-white);position:relative;}
+  .upload-item:hover{border-color:var(--teal);background:rgba(0,127,110,.04);}
+  .upload-item.req{border-color:rgba(201,145,61,.45);}
+  .upload-item.uploaded{border-color:var(--success);background:rgba(26,122,74,.04);}
+  .upload-icon{font-size:22px;margin-bottom:5px;}
+  .upload-label{font-size:11.5px;font-weight:700;color:var(--navy-mid);margin-bottom:3px;line-height:1.3;}
+  .upload-spec{font-size:10.5px;color:var(--gray-400);line-height:1.4;}
+  .upload-badge{position:absolute;top:-7px;right:-7px;background:var(--success);color:white;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:10px;}
+  .upload-req-badge{position:absolute;top:-7px;left:-7px;background:var(--gold);color:white;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:10px;}
+  .upload-item input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .upload-purpose{font-size:10px;color:var(--teal);margin-top:3px;font-weight:600;}
+
+  /* DOC GROUP HEADER */
+  .doc-group{margin-bottom:8px;}
+  .doc-group-header{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius-sm);margin-bottom:10px;}
+  .doc-group-header.must{background:linear-gradient(90deg,rgba(201,145,61,.12),rgba(201,145,61,.04));border-left:3px solid var(--gold);}
+  .doc-group-header.optional{background:linear-gradient(90deg,rgba(0,127,110,.08),rgba(0,127,110,.02));border-left:3px solid var(--teal);}
+  .doc-group-icon{font-size:16px;}
+  .doc-group-title{font-size:12px;font-weight:700;color:var(--navy-mid);}
+  .doc-group-sub{font-size:11px;color:var(--gray-400);}
+
+  /* CHECKBOXES for markets */
+  .checkbox-group{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+  .checkbox-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;}
+  .checkbox-item:hover{border-color:var(--teal);background:rgba(0,127,110,.04);}
+  .checkbox-item input{accent-color:var(--teal);width:16px;height:16px;}
+  .checkbox-label{font-size:13px;color:var(--navy-mid);}
+  .checkbox-flag{font-size:15px;}
+
+  /* BUTTONS */
+  .btn-row{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--gray-100);}
+  .btn{padding:10px 24px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:600;font-family:'Sarabun',sans-serif;cursor:pointer;border:none;transition:all .15s;display:flex;align-items:center;gap:8px;}
+  .btn-outline{background:white;border:1.5px solid var(--gray-200);color:var(--gray-600);}
+  .btn-outline:hover{border-color:var(--navy);color:var(--navy);}
+  .btn-primary{background:linear-gradient(135deg,var(--teal) 0%,var(--teal-light) 100%);color:white;box-shadow:0 4px 12px rgba(0,127,110,.3);}
+  .btn-primary:hover{box-shadow:0 6px 18px rgba(0,127,110,.4);transform:translateY(-1px);}
+  .btn-save{background:white;border:1.5px solid var(--gold);color:var(--gold);}
+  .btn-save:hover{background:rgba(201,145,61,.08);}
+
+  /* TABS */
+  .tab-nav{display:flex;gap:0;border-bottom:2px solid var(--gray-200);margin-bottom:18px;}
+  .tab-btn{padding:9px 16px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--gray-400);border-bottom:2px solid transparent;margin-bottom:-2px;font-family:'Sarabun',sans-serif;transition:all .15s;display:flex;align-items:center;gap:6px;}
+  .tab-btn.active{color:var(--teal);border-bottom-color:var(--teal);}
+  .tab-btn:hover:not(.active){color:var(--navy);}
+  .tab-pane{display:none;}
+  .tab-pane.active{display:block;}
+
+  /* SCORE BUTTONS */
+  .score-options{display:flex;gap:6px;flex-wrap:wrap;}
+  .score-btn{padding:6px 13px;border:1.5px solid var(--gray-200);border-radius:20px;font-size:12px;cursor:pointer;transition:all .15s;background:white;color:var(--gray-600);font-family:'Sarabun',sans-serif;font-weight:500;}
+  .score-btn:hover{border-color:var(--teal);color:var(--teal);}
+  .score-btn.selected{background:var(--teal);color:white;border-color:var(--teal);}
+
+  /* ALERT BOX */
+  .alert-box{border-radius:var(--radius-sm);padding:11px 14px;font-size:12px;line-height:1.55;display:flex;gap:8px;align-items:flex-start;margin-bottom:14px;}
+  .alert-gold{background:rgba(201,145,61,.08);border:1px solid rgba(201,145,61,.3);color:#7A5A1A;}
+  .alert-teal{background:rgba(0,127,110,.06);border:1px solid rgba(0,127,110,.2);color:#004D43;}
+  .alert-purple{background:rgba(107,79,187,.07);border:1px solid rgba(107,79,187,.2);color:#3D2A7A;}
+
+  /* SIDEBAR */
+  .sidebar{display:flex;flex-direction:column;gap:14px;}
+  .info-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  .info-card-header{padding:13px 16px;font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--gray-100);background:var(--off-white);}
+  .info-card-body{padding:14px 16px;}
+  .progress-ring-wrapper{display:flex;flex-direction:column;align-items:center;padding:18px 14px;}
+  .quota-ring{position:relative;width:96px;height:96px;}
+  .quota-ring svg{transform:rotate(-90deg);}
+  .quota-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .quota-num{font-size:20px;font-weight:700;color:var(--teal);line-height:1;}
+  .quota-of{font-size:10px;color:var(--gray-400);}
+  .quota-label{margin-top:8px;font-size:11px;color:var(--gray-600);text-align:center;font-weight:500;}
+  .quota-sub{font-size:10.5px;color:var(--gray-400);margin-top:2px;text-align:center;}
+  .checklist{display:flex;flex-direction:column;gap:8px;}
+  .check-row{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--gray-600);line-height:1.4;}
+  .timeline{display:flex;flex-direction:column;}
+  .tl-item{display:flex;gap:10px;padding-bottom:14px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-dot-col{display:flex;flex-direction:column;align-items:center;}
+  .tl-dot{width:9px;height:9px;border-radius:50%;background:var(--gray-200);flex-shrink:0;margin-top:3px;}
+  .tl-dot.current{background:var(--teal);box-shadow:0 0 0 3px rgba(0,127,110,.2);}
+  .tl-dot.done{background:var(--success);}
+  .tl-line{width:2px;flex:1;background:var(--gray-200);margin:3px 0;min-height:16px;}
+  .tl-phase{font-size:11px;font-weight:700;color:var(--navy-mid);}
+  .tl-date{font-size:10.5px;color:var(--gray-400);}
+  .tl-item.current .tl-phase{color:var(--teal);}
+  .contact-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--gray-100);font-size:11.5px;color:var(--gray-600);}
+  .contact-row:last-child{border-bottom:none;}
+  .contact-row strong{color:var(--navy);}
+  .tag-group{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+  .tag{padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600;}
+  .tag-teal{background:rgba(0,127,110,.12);color:var(--teal);border:1px solid rgba(0,127,110,.2);}
+  .tag-navy{background:rgba(13,33,55,.08);color:var(--navy-mid);border:1px solid rgba(13,33,55,.15);}
+  .tag-gold{background:rgba(201,145,61,.12);color:#7A5A1A;border:1px solid rgba(201,145,61,.25);}
+
+  /* REVIEW SUMMARY */
+  .review-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray-100);font-size:13px;}
+  .review-row:last-child{border-bottom:none;}
+  .review-key{width:140px;flex-shrink:0;color:var(--gray-600);font-weight:500;}
+  .review-val{color:var(--navy);font-weight:600;}
+  .doc-status-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--gray-100);font-size:12px;}
+  .doc-status-row:last-child{border-bottom:none;}
+  .doc-status-name{color:var(--navy-mid);}
+  .doc-ok{color:var(--success);font-weight:700;}
+  .doc-missing{color:var(--danger);font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-logo">
+    <div class="logo-badge">ส</div>
+    <div>
+      <div>ระบบรับสมัคร SME เพื่อขยายตลาดต่างประเทศ</div>
+      <div style="font-size:11px;font-weight:400;color:var(--gray-400)">สสว. — โครงการ Thai SMEs New Opportunity Gateways</div>
+    </div>
+  </div>
+  <div class="topnav-right">
+    <div class="deadline-badge">⏰ ปิดรับสมัคร: 31 ก.ค. 2568</div>
+    <span>|</span>
+    <span>📞 02-298-3000</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">🌏 เปิดรับสมัครแล้ว</div>
+    <h1>รับสมัคร SME ที่มีศักยภาพ<br>พร้อมทำตลาดต่างประเทศ</h1>
+    <p class="hero-sub">เป้าหมาย 4 ตลาด: ฟิลิปปินส์ · อินโดนีเซีย · เวียดนาม · ฮ่องกง SAR<br>คัดเลือก 440 กิจการ เข้าร่วมโครงการพัฒนาศักยภาพและเชื่อมโยงตลาด</p>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">440<span> ราย</span></div><div class="stat-label">เป้าหมายรับสมัคร</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="stat-num">4<span> ตลาด</span></div><div class="stat-label">ประเทศเป้าหมาย</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="stat-num">312<span> ราย</span></div><div class="stat-label">สมัครแล้ว</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="stat-num">128<span> ที่นั่ง</span></div><div class="stat-label">คงเหลือ</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+<div>
+
+<!-- STEP BAR -->
+<div class="steps-bar">
+  <div class="steps-bar-title">ขั้นตอนการสมัคร</div>
+  <div class="steps-list">
+    <div class="step-item done" onclick="goStep(1)"><div class="step-circle">✓</div><div class="step-label">คุณสมบัติ</div></div>
+    <div class="step-connector done"></div>
+    <div class="step-item active" onclick="goStep(2)"><div class="step-circle">2</div><div class="step-label">ข้อมูลกิจการ</div></div>
+    <div class="step-connector"></div>
+    <div class="step-item" onclick="goStep(3)"><div class="step-circle">3</div><div class="step-label">ยืนยัน & สิทธิ์</div></div>
+    <div class="step-connector"></div>
+    <div class="step-item" onclick="goStep(4)"><div class="step-circle">4</div><div class="step-label">อัปโหลดเอกสาร</div></div>
+    <div class="step-connector"></div>
+    <div class="step-item" onclick="goStep(5)"><div class="step-circle">5</div><div class="step-label">ประเมินความพร้อม</div></div>
+    <div class="step-connector"></div>
+    <div class="step-item" onclick="goStep(6)"><div class="step-circle">6</div><div class="step-label">ส่งใบสมัคร</div></div>
+  </div>
+</div>
+
+<!-- ═══ STEP 1: ELIGIBILITY ═══ -->
+<div id="step-1" class="card" style="display:none">
+  <div class="card-header teal"><div class="card-header-icon">✅</div><div class="card-header-text"><h2>ขั้นตอนที่ 1 — ตรวจสอบคุณสมบัติเบื้องต้น</h2><p>ต้องผ่านเกณฑ์ทุกข้อก่อนสมัคร</p></div></div>
+  <div class="card-body">
+    <div class="checklist">
+      <div class="check-row"><span>✅</span>เป็นวิสาหกิจขนาดกลางและขนาดย่อม (SME) ตาม พ.ร.บ. ส่งเสริม SME</div>
+      <div class="check-row"><span>✅</span>จดทะเบียนนิติบุคคลในประเทศไทย มีประวัติดำเนินธุรกิจ ≥ 3 ปี</div>
+      <div class="check-row"><span>✅</span>มีสินค้า/บริการที่พร้อมส่งออกหรืออยู่ระหว่างพัฒนา</div>
+      <div class="check-row"><span>✅</span>ไม่เคยถูกเพิกถอนสิทธิ์หรืออยู่ในบัญชีดำของ สสว.</div>
+      <div class="check-row"><span>✅</span>มีความสนใจขยายตลาดในอย่างน้อย 1 ใน 4 ประเทศเป้าหมาย</div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="goStep(2)">ผ่านคุณสมบัติ — กรอกใบสมัคร →</button></div>
+  </div>
+</div>
+
+<!-- ═══ STEP 2: COMPANY INFO ═══ -->
+<div id="step-2" class="card">
+  <div class="card-header teal"><div class="card-header-icon">🏢</div><div class="card-header-text"><h2>ขั้นตอนที่ 2 — ข้อมูลกิจการ</h2><p>กรอกข้อมูลบริษัท ผู้ติดต่อ และข้อมูลธุรกิจ</p></div></div>
+  <div class="card-body">
+
+    <!-- ONE ID -->
+    <div class="oneid-field">
+      <div class="oneid-label">🔑 SME ONE ID — รหัสสมาชิกสสว. (ถ้ามี)</div>
+      <div class="oneid-input-row">
+        <input type="text" id="oneIdInput" placeholder="เช่น SME-ONE-6700012345" maxlength="20" oninput="this.value=this.value.toUpperCase()">
+        <button class="btn-verify" onclick="verifyOneId()">ตรวจสอบ</button>
+      </div>
+      <div id="oneIdVerified" class="oneid-verified" style="display:none">✅ พบข้อมูลสมาชิก — ดึงข้อมูลกิจการอัตโนมัติแล้ว</div>
+      <div class="oneid-note">ยังไม่มี ONE ID? <a href="https://connect.egov.go.th/Account/Login?ReturnUrl=%2Fconnect%2Fauthorize%2Fcallback%3Fclient_id%3D96cec69d-9d42-4694-b706-ba3ab8c2dc21%26redirect_uri%3Dhttps%253A%252F%252Fbizportal.go.th%252Fsignin-oidc%26response_type%3Dcode%26scope%3Dopenid%2520profile%2520user_id%2520preferred_username%2520given_name%2520family_name%2520middle_name%2520citizen_id%2520citizen_id_verified%2520phone_number%2520phone_number_verified%2520email%2520email_verified%2520ial_level%2520personal_token%2520require_mobile%2520require_ial_level%26response_mode%3Dform_post%26nonce%3D639179948566720752.ODkzZjFkYWYtYWJmZS00ODYxLTljMjMtMjZjNThiMGFjOTAyMDMxZGFkMDQtYzM3Ny00ZjI3LTg0ZmYtZDQ3NDE5M2U0YTMx%26state%3DCfDJ8A60uGpVd6hGrrqmsRvsZRoeHEuP62eDfhM9wZz5yAC-plF6e1D9hLlaOmTeloFbGpRr71k5Wa2VNWvNPUdb-IJrmS6JcuTHHWhE1fvimsnwjHctf2iClcrQC66HjwFCbxxRHkMjoek3q9XqvjUFomw6vpAehyiEDEMUPF0nx2z85OiPN3_0ypj28_1pHlnVZ9fDBSwsOS2xUM1SfUVn0xkv342q3EiiyBAHAAMbXQ6j8oNu2SCvnUfWyu2exhlmI9AMY6uZZ8khw0Q9y5QAEnJAFcg06g0ebz4hdeiY68gObeSLwcqbTUrt4UX6o_9bvg%26x-client-SKU%3DID_NET9_0%26x-client-ver%3D8.0.1.0" target="_blank" rel="noopener noreferrer">สมัครสมาชิก สสว. ได้ที่นี่ ↗</a> · หรือกรอกข้อมูลด้วยตนเองด้านล่าง</div>
+    </div>
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('company',this)">🏢 ข้อมูลกิจการ</button>
+      <button class="tab-btn" onclick="switchTab('contact',this)">👤 ผู้ติดต่อ</button>
+      <button class="tab-btn" onclick="switchTab('business',this)">📊 ข้อมูลธุรกิจ</button>
+    </div>
+
+    <div id="tab-company" class="tab-pane active">
+      <div class="field-group full"><div class="field"><label>ชื่อกิจการ (ภาษาไทย) <span class="required">*</span></label><input type="text" placeholder="เช่น บริษัท ไทยฟู้ดส์ เอ็กซ์พอร์ต จำกัด"></div></div>
+      <div class="field-group full"><div class="field"><label>ชื่อกิจการ (ภาษาอังกฤษ) <span class="required">*</span></label><input type="text" placeholder="Thai Foods Export Co., Ltd."></div></div>
+      <div class="field-group">
+        <div class="field"><label>เลขประจำตัวผู้เสียภาษี (13 หลัก) <span class="required">*</span></label><input type="text" placeholder="0-0000-00000-00-0"></div>
+        <div class="field"><label>ประเภทนิติบุคคล <span class="required">*</span></label><select><option value="">-- เลือก --</option><option>บริษัทจำกัด</option><option>บริษัทมหาชนจำกัด</option><option>ห้างหุ้นส่วนจำกัด</option><option>บุคคลธรรมดา/OTOP</option><option>วิสาหกิจชุมชน</option></select></div>
+      </div>
+      <div class="field-group three">
+        <div class="field"><label>ประเภท SME <span class="required">*</span></label><select><option>ขนาดย่อม (S)</option><option>ขนาดกลาง (M)</option><option>Micro</option></select></div>
+        <div class="field"><label>ปีที่จดทะเบียน (พ.ศ.) <span class="required">*</span></label><input type="number" placeholder="2560" min="2500" max="2567"></div>
+        <div class="field"><label>จำนวนพนักงาน <span class="required">*</span></label><input type="number" placeholder="0"></div>
+      </div>
+      <div class="field-group full"><div class="field"><label>ที่อยู่กิจการ (ตามทะเบียน) <span class="required">*</span></label><textarea placeholder="เลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์"></textarea></div></div>
+      <div class="field-group">
+        <div class="field"><label>จังหวัด <span class="required">*</span></label><select><option>-- เลือก --</option><option>กรุงเทพมหานคร</option><option>เชียงใหม่</option><option>ขอนแก่น</option><option>นครราชสีมา</option><option>สงขลา</option></select></div>
+        <div class="field"><label>ภาค <span class="required">*</span></label><select><option>-- เลือก --</option><option>กรุงเทพฯ และปริมณฑล</option><option>ภาคเหนือ</option><option>ภาคตะวันออกเฉียงเหนือ</option><option>ภาคกลาง</option><option>ภาคใต้</option><option>ภาคตะวันออก</option></select></div>
+      </div>
+    </div>
+
+    <div id="tab-contact" class="tab-pane">
+      <div class="field-group">
+        <div class="field"><label>ชื่อ-นามสกุล ผู้ติดต่อ <span class="required">*</span></label><input type="text" placeholder="ชื่อ นามสกุล"></div>
+        <div class="field"><label>ตำแหน่ง <span class="required">*</span></label><input type="text" placeholder="กรรมการผู้จัดการ / ผจก.ฝ่ายส่งออก"></div>
+      </div>
+      <div class="field-group">
+        <div class="field"><label>โทรศัพท์มือถือ <span class="required">*</span></label><input type="tel" placeholder="08X-XXX-XXXX"></div>
+        <div class="field"><label>อีเมล <span class="required">*</span></label><input type="email" placeholder="contact@company.co.th"></div>
+      </div>
+      <div class="field-group">
+        <div class="field"><label>Line ID</label><input type="text" placeholder="@lineid"><div class="field-hint">ใช้สำหรับแจ้งผลการคัดเลือก</div></div>
+        <div class="field"><label>เว็บไซต์กิจการ</label><input type="url" placeholder="https://www.yourcompany.com"></div>
+      </div>
+    </div>
+
+    <div id="tab-business" class="tab-pane">
+      <div class="field-group">
+        <div class="field"><label>กลุ่มอุตสาหกรรม <span class="required">*</span></label><select><option>-- เลือก --</option><option>อาหารและเครื่องดื่ม</option><option>แฟชั่น / สิ่งทอ</option><option>สินค้าเกษตร / สมุนไพร</option><option>ผลิตภัณฑ์ความงาม / สุขภาพ</option><option>เครื่องใช้ไฟฟ้า / อิเล็กทรอนิกส์</option><option>บริการดิจิทัล / ซอฟต์แวร์</option><option>ท่องเที่ยวและบริการ</option><option>หัตถกรรม / ของที่ระลึก</option><option>อื่นๆ</option></select></div>
+        <div class="field"><label>รายได้ต่อปี (ล้านบาท) <span class="required">*</span></label><select><option>-- เลือก --</option><option>น้อยกว่า 1 ล้าน</option><option>1–5 ล้าน</option><option>5–30 ล้าน</option><option>30–100 ล้าน</option><option>มากกว่า 100 ล้าน</option></select></div>
+      </div>
+      <div class="field-group full"><div class="field"><label>รายละเอียดสินค้า/บริการที่ต้องการส่งออก <span class="required">*</span></label><textarea placeholder="อธิบายสินค้า จุดเด่น มาตรฐาน/การรับรองที่มี เช่น GMP, Halal, ISO, CE..."></textarea></div></div>
+      <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-label">ตลาดเป้าหมาย</div><div class="section-divider-line"></div></div>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox"><span class="checkbox-flag">🇵🇭</span><span class="checkbox-label">ฟิลิปปินส์</span></label>
+        <label class="checkbox-item"><input type="checkbox"><span class="checkbox-flag">🇮🇩</span><span class="checkbox-label">อินโดนีเซีย</span></label>
+        <label class="checkbox-item"><input type="checkbox"><span class="checkbox-flag">🇻🇳</span><span class="checkbox-label">เวียดนาม</span></label>
+        <label class="checkbox-item"><input type="checkbox"><span class="checkbox-flag">🇭🇰</span><span class="checkbox-label">ฮ่องกง SAR</span></label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-save">💾 บันทึกร่าง</button>
+      <button class="btn btn-primary" onclick="goStep(3)">ต่อไป — ยืนยันเงื่อนไข →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 3: CONSENT & OPTIONS ═══ -->
+<div id="step-3" class="card" style="display:none">
+  <div class="card-header gold"><div class="card-header-icon">📋</div><div class="card-header-text"><h2>ขั้นตอนที่ 3 — ยืนยันเงื่อนไขและเลือกรูปแบบการเข้าร่วม</h2><p>อ่านและทำเครื่องหมายยืนยันในแต่ละหัวข้อ</p></div></div>
+  <div class="card-body">
+
+    <div class="alert-box alert-gold">
+      <span>⚠️</span>
+      <div>กรุณาอ่านเงื่อนไขให้ครบถ้วนและทำเครื่องหมาย ☑ เพื่อยืนยัน — <strong>ข้อ 1 เป็นข้อบังคับ</strong> สำหรับทุกกิจการที่สมัคร</div>
+    </div>
+
+    <!-- CONSENT 1: SUBSIDY -->
+    <div class="consent-box subsidy" id="cb-subsidy" onclick="toggleConsent('cb-subsidy','teal-check')">
+      <div class="consent-top">
+        <div class="consent-checkbox teal-check" id="chk-subsidy">
+          <svg viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div class="consent-title">✅ ข้อ 1 (บังคับ) — รับทราบและยืนยันเงื่อนไขการสนับสนุนค่าใช้จ่าย</div>
+          <div class="consent-desc" style="margin-top:6px;">
+            สสว. สนับสนุนค่าใช้จ่ายสำหรับ <strong>ผู้เข้าร่วม 1 ท่านต่อกิจการ</strong> ในการเดินทางร่วมกิจกรรมแสดงสินค้า / เจรจาธุรกิจ ณ ประเทศเป้าหมาย ในสัดส่วน:
+          </div>
+
+          <div class="subsidy-pills" style="margin-top:8px;">
+            <span class="pill pill-gov">🏛️ สสว. สนับสนุน 80%</span>
+            <span class="pill pill-sme">🏢 ผู้ประกอบการร่วมจ่าย 20%</span>
+          </div>
+
+          <!-- BENEFIT GRID -->
+          <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <div style="background:rgba(0,127,110,.07);border:1px solid rgba(0,127,110,.18);border-radius:8px;padding:10px 12px;">
+              <div style="font-size:16px;margin-bottom:4px;">✈️</div>
+              <div style="font-size:12px;font-weight:700;color:var(--navy-mid);margin-bottom:3px;">ตั๋วเครื่องบิน</div>
+              <div style="font-size:11px;color:var(--gray-600);line-height:1.45;">ชั้นประหยัด ไป-กลับ<br>ไทย → ประเทศเป้าหมาย<br><span style="color:var(--teal);font-weight:600;">สนับสนุน 80%</span></div>
+            </div>
+            <div style="background:rgba(0,127,110,.07);border:1px solid rgba(0,127,110,.18);border-radius:8px;padding:10px 12px;">
+              <div style="font-size:16px;margin-bottom:4px;">🏨</div>
+              <div style="font-size:12px;font-weight:700;color:var(--navy-mid);margin-bottom:3px;">ที่พัก</div>
+              <div style="font-size:11px;color:var(--gray-600);line-height:1.45;">โรงแรม 3–4 ดาว<br>ครอบคลุม ±1 วันก่อน-หลังงาน<br><span style="color:var(--teal);font-weight:600;">สนับสนุน 80%</span></div>
+            </div>
+            <div style="background:rgba(0,127,110,.07);border:1px solid rgba(0,127,110,.18);border-radius:8px;padding:10px 12px;">
+              <div style="font-size:16px;margin-bottom:4px;">📦</div>
+              <div style="font-size:12px;font-weight:700;color:var(--navy-mid);margin-bottom:3px;">ค่าขนส่งสินค้า</div>
+              <div style="font-size:11px;color:var(--gray-600);line-height:1.45;">จ่ายตามจริง<br>สูงสุด <strong style="color:var(--teal);">3,000 บาท</strong>/กิจการ<br><span style="color:var(--teal);font-weight:600;">สนับสนุน 100%</span></div>
+            </div>
+          </div>
+
+          <!-- CONDITIONS -->
+          <div style="margin-top:10px;background:rgba(13,33,55,.04);border-radius:7px;padding:10px 12px;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--navy-mid);margin-bottom:6px;">📌 เงื่อนไขสำคัญที่ต้องรับทราบ</div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;gap:8px;font-size:11.5px;color:var(--gray-600);">
+                <span style="color:var(--teal);font-weight:700;flex-shrink:0;">•</span>
+                <span>สนับสนุน <strong>1 ท่านต่อกิจการเท่านั้น</strong> หากต้องการพาผู้ร่วมเดินทางเพิ่ม ผู้ประกอบการรับผิดชอบค่าใช้จ่ายส่วนนั้นเอง</span>
+              </div>
+              <div style="display:flex;gap:8px;font-size:11.5px;color:var(--gray-600);">
+                <span style="color:var(--teal);font-weight:700;flex-shrink:0;">•</span>
+                <span>ผู้ประกอบการต้องส่งหลักฐานค่าใช้จ่ายจริงเพื่อเบิกคืนในสัดส่วน 80% (ตั๋ว + ที่พัก)</span>
+              </div>
+              <div style="display:flex;gap:8px;font-size:11.5px;color:var(--gray-600);">
+                <span style="color:var(--teal);font-weight:700;flex-shrink:0;">•</span>
+                <span>โครงการเปิดรับ <strong>ไม่น้อยกว่า 250 กิจการ</strong> ที่ได้รับสิทธิ์การสนับสนุนนี้</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSENT 2: SMALL ORDER ZONE -->
+    <div class="consent-box smallorder" id="cb-smallorder" onclick="toggleConsent('cb-smallorder','gold-check')">
+      <div class="consent-top">
+        <div class="consent-checkbox gold-check" id="chk-smallorder">
+          <svg viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="consent-title">
+            🛒 ข้อ 2 (เพิ่มเติม) — สมัครเข้าร่วมแสดงสินค้า
+            <span class="smallorder-tag">Small Order Zone</span>
+          </div>
+          <div class="consent-desc">
+            กิจการของข้าพเจ้าสนใจเข้าร่วมพื้นที่ <strong>Small Order Zone</strong> ในงานแสดงสินค้านานาชาติที่ สสว. จัดขึ้น เพื่อรับออร์เดอร์ขนาดเล็กจากผู้ซื้อต่างประเทศโดยตรง
+          </div>
+          <div style="margin-top:10px;margin-left:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:rgba(201,145,61,.08);border-radius:6px;padding:8px 10px;font-size:11px;color:#7A5A1A;">
+              <div style="font-weight:700;margin-bottom:3px;">🗓️ กำหนดการโดยประมาณ</div>
+              พ.ย. 2568 (กรุงเทพฯ) / ม.ค. 2569 (ต่างประเทศ)
+            </div>
+            <div style="background:rgba(201,145,61,.08);border-radius:6px;padding:8px 10px;font-size:11px;color:#7A5A1A;">
+              <div style="font-weight:700;margin-bottom:3px;">📦 เหมาะสำหรับ</div>
+              สินค้า FMCG, แฟชั่น, อาหาร, ของขวัญ ที่สั่งได้ทีละน้อย
+            </div>
+          </div>
+          <div class="consent-desc" style="margin-top:8px;font-size:11px;color:var(--gray-400);">
+            * การยืนยันสิทธิ์และค่าใช้จ่ายจะแจ้งอีกครั้งหลังผ่านการคัดเลือก
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(2)">← ย้อนกลับ</button>
+      <button class="btn btn-save">💾 บันทึกร่าง</button>
+      <button class="btn btn-primary" onclick="checkConsent()">ต่อไป — อัปโหลดเอกสาร →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 4: UPLOAD DOCUMENTS (EXPANDED) ═══ -->
+<div id="step-4" class="card" style="display:none">
+  <div class="card-header purple"><div class="card-header-icon">📁</div><div class="card-header-text"><h2>ขั้นตอนที่ 4 — อัปโหลดเอกสารประกอบการสมัคร</h2><p>PDF/JPG/PNG · ขนาดไม่เกิน 10 MB ต่อไฟล์ · คลิกที่การ์ดเพื่ออัปโหลด</p></div></div>
+  <div class="card-body">
+
+    <div class="alert-box alert-purple">
+      <span>📌</span>
+      <div><strong>เอกสารที่มีป้าย "จำเป็น"</strong> ต้องอัปโหลดครบก่อนส่งใบสมัคร · เอกสารที่ไม่บังคับช่วยเพิ่มคะแนนการพิจารณา</div>
+    </div>
+
+    <!-- GROUP A: นิติบุคคล -->
+    <div class="doc-group">
+      <div class="doc-group-header must">
+        <span class="doc-group-icon">🏛️</span>
+        <div>
+          <div class="doc-group-title">หมวด A — เอกสารนิติบุคคล (บังคับทั้งหมด)</div>
+          <div class="doc-group-sub">เอกสารจาก DBD / กรมสรรพากร ต้องเป็นฉบับล่าสุดหรือรับรองสำเนา</div>
+        </div>
+      </div>
+      <div class="upload-grid">
+        <div class="upload-item req uploaded" id="upA1">
+          <div class="upload-req-badge">จำเป็น</div>
+          <div class="upload-badge">✓ อัปโหลดแล้ว</div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upA1',this)">
+          <div class="upload-icon">📄</div>
+          <div class="upload-label">หนังสือรับรองบริษัท (DBD)</div>
+          <div class="upload-spec">ออกไม่เกิน 6 เดือน<br>PDF / JPG · ≤10 MB</div>
+          <div class="upload-purpose">ยืนยันสถานะนิติบุคคล</div>
+        </div>
+        <div class="upload-item req" id="upA2">
+          <div class="upload-req-badge">จำเป็น</div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upA2',this)">
+          <div class="upload-icon">📋</div>
+          <div class="upload-label">บัญชีรายชื่อผู้ถือหุ้น (บอจ.5)</div>
+          <div class="upload-spec">ฉบับล่าสุดจาก DBD<br>PDF · ≤10 MB</div>
+          <div class="upload-purpose">ตรวจสอบสัดส่วนผู้ถือหุ้นไทย</div>
+        </div>
+        <div class="upload-item req" id="upA3">
+          <div class="upload-req-badge">จำเป็น</div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upA3',this)">
+          <div class="upload-icon">🪪</div>
+          <div class="upload-label">บัตรประชาชนกรรมการผู้มีอำนาจ</div>
+          <div class="upload-spec">บัตรไม่หมดอายุ<br>PDF / JPG · ≤5 MB</div>
+          <div class="upload-purpose">ยืนยันตัวตนผู้ลงนาม</div>
+        </div>
+        <div class="upload-item req" id="upA4">
+          <div class="upload-req-badge">จำเป็น</div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upA4',this)">
+          <div class="upload-icon">📊</div>
+          <div class="upload-label">งบการเงิน ย้อนหลัง 3 ปี</div>
+          <div class="upload-spec">ตรวจสอบโดย CPA / สอบบัญชี<br>PDF · ≤20 MB</div>
+          <div class="upload-purpose">ประเมินสถานะทางการเงิน</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUP B: สินค้า/บริการ -->
+    <div class="doc-group">
+      <div class="doc-group-header must">
+        <span class="doc-group-icon">🛍️</span>
+        <div>
+          <div class="doc-group-title">หมวด B — เอกสารสินค้าและบริการ (บังคับ 1 รายการขึ้นไป)</div>
+          <div class="doc-group-sub">ใช้ประกอบการพิจารณาศักยภาพสินค้าในตลาดต่างประเทศ</div>
+        </div>
+      </div>
+      <div class="upload-grid">
+        <div class="upload-item req" id="upB1">
+          <div class="upload-req-badge">จำเป็น</div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upB1',this)">
+          <div class="upload-icon">📖</div>
+          <div class="upload-label">แคตตาล็อกสินค้า / Brochure</div>
+          <div class="upload-spec">ไทย หรือ อังกฤษ<br>PDF · ≤20 MB</div>
+          <div class="upload-purpose">แสดงไลน์สินค้าและราคา</div>
+        </div>
+        <div class="upload-item" id="upB2">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upB2',this)">
+          <div class="upload-icon">🏅</div>
+          <div class="upload-label">ใบรับรองมาตรฐาน / License</div>
+          <div class="upload-spec">GMP / Halal / ISO / CE / FDA<br>PDF · ≤10 MB</div>
+          <div class="upload-purpose">เพิ่มความน่าเชื่อถือ (+คะแนน)</div>
+        </div>
+        <div class="upload-item" id="upB3">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="markUpload('upB3',this)">
+          <div class="upload-icon">🖼️</div>
+          <div class="upload-label">รูปภาพสินค้า / บรรจุภัณฑ์</div>
+          <div class="upload-spec">ความละเอียดสูง · อัปโหลดหลายไฟล์<br>JPG / PNG · ≤5 MB/ไฟล์</div>
+          <div class="upload-purpose">ใช้ใน Business Matching</div>
+        </div>
+        <div class="upload-item" id="upB4">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upB4',this)">
+          <div class="upload-icon">📜</div>
+          <div class="upload-label">ประวัติส่งออก / ลูกค้าต่างประเทศ</div>
+          <div class="upload-spec">Invoice / PO / หนังสือยืนยัน<br>PDF · ≤10 MB</div>
+          <div class="upload-purpose">แสดงประสบการณ์ส่งออก (+คะแนน)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUP C: Small Order Zone (conditional) -->
+    <div class="doc-group" id="smallOrderDocs">
+      <div class="doc-group-header" style="background:linear-gradient(90deg,rgba(201,145,61,.12),rgba(201,145,61,.03));border-left:3px solid var(--gold);">
+        <span class="doc-group-icon">🛒</span>
+        <div>
+          <div class="doc-group-title">หมวด C — เอกสาร Small Order Zone <span class="smallorder-tag">สำหรับผู้ที่เลือก</span></div>
+          <div class="doc-group-sub">เอกสารเพิ่มเติมสำหรับผู้ที่สมัครเข้าร่วมแสดงสินค้า Small Order Zone</div>
+        </div>
+      </div>
+      <div class="upload-grid">
+        <div class="upload-item req" id="upC1">
+          <div class="upload-req-badge">จำเป็น (SOZ)</div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upC1',this)">
+          <div class="upload-icon">📦</div>
+          <div class="upload-label">รายการสินค้าและราคา (Price List)</div>
+          <div class="upload-spec">ราคา EXW หรือ FOB<br>PDF / XLS · ≤5 MB</div>
+          <div class="upload-purpose">ใช้สำหรับการต่อรองในงาน</div>
+        </div>
+        <div class="upload-item req" id="upC2">
+          <div class="upload-req-badge">จำเป็น (SOZ)</div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upC2',this)">
+          <div class="upload-icon">🏭</div>
+          <div class="upload-label">ภาพโรงงาน / สถานที่ผลิต</div>
+          <div class="upload-spec">แสดงมาตรฐานการผลิต<br>JPG / PNG · ≤10 MB</div>
+          <div class="upload-purpose">ความน่าเชื่อถือต่อผู้ซื้อ</div>
+        </div>
+        <div class="upload-item" id="upC3">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upC3',this)">
+          <div class="upload-icon">📐</div>
+          <div class="upload-label">ตัวอย่างบรรจุภัณฑ์ / Mockup</div>
+          <div class="upload-spec">ระบุขนาด น้ำหนัก MOQ<br>PDF / JPG · ≤10 MB</div>
+          <div class="upload-purpose">แสดงในบูธ Small Order Zone</div>
+        </div>
+        <div class="upload-item" id="upC4">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upC4',this)">
+          <div class="upload-icon">🔬</div>
+          <div class="upload-label">ผลทดสอบ / Lab Report (ถ้ามี)</div>
+          <div class="upload-spec">ผล Lab อาหาร / สุขภาพ / เครื่องสำอาง<br>PDF · ≤10 MB</div>
+          <div class="upload-purpose">บังคับสำหรับสินค้าบริโภค</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUP D: เพิ่มเติม -->
+    <div class="doc-group">
+      <div class="doc-group-header optional">
+        <span class="doc-group-icon">⭐</span>
+        <div>
+          <div class="doc-group-title">หมวด D — เอกสารเพิ่มเติม (ไม่บังคับ แต่เพิ่มคะแนน)</div>
+          <div class="doc-group-sub">เอกสารที่ช่วยให้คณะกรรมการเห็นศักยภาพกิจการชัดเจนขึ้น</div>
+        </div>
+      </div>
+      <div class="upload-grid">
+        <div class="upload-item" id="upD1">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upD1',this)">
+          <div class="upload-icon">🏆</div>
+          <div class="upload-label">รางวัล / ประกาศนียบัตร</div>
+          <div class="upload-spec">รางวัลระดับชาติ/นานาชาติ<br>PDF / JPG · ≤10 MB</div>
+          <div class="upload-purpose">+คะแนนด้านความน่าเชื่อถือ</div>
+        </div>
+        <div class="upload-item" id="upD2">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="markUpload('upD2',this)">
+          <div class="upload-icon">📰</div>
+          <div class="upload-label">สื่อ/บทความที่เคยออกสื่อ</div>
+          <div class="upload-spec">นิตยสาร, ข่าว, สัมภาษณ์<br>PDF · ≤10 MB</div>
+          <div class="upload-purpose">+คะแนนด้าน Brand Awareness</div>
+        </div>
+        <div class="upload-item" id="upD3">
+          <input type="file" accept=".pdf,.pptx" onchange="markUpload('upD3',this)">
+          <div class="upload-icon">🎯</div>
+          <div class="upload-label">Business Plan / แผนการส่งออก</div>
+          <div class="upload-spec">ฉบับย่อ 5–10 หน้า<br>PDF / PPTX · ≤20 MB</div>
+          <div class="upload-purpose">+คะแนนด้านความพร้อม</div>
+        </div>
+        <div class="upload-item" id="upD4">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="markUpload('upD4',this)">
+          <div class="upload-icon">🗂️</div>
+          <div class="upload-label">เอกสารอื่นๆ ที่เกี่ยวข้อง</div>
+          <div class="upload-spec">อัปโหลดได้หลายไฟล์ (สูงสุด 5)<br>PDF / JPG · ≤10 MB/ไฟล์</div>
+          <div class="upload-purpose">ตามดุลยพินิจ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD PROGRESS -->
+    <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-size:12px;font-weight:700;color:var(--navy-mid);">📊 ความคืบหน้าการอัปโหลด</div>
+        <div id="uploadCount" style="font-size:12px;color:var(--teal);font-weight:700;">1 / 4 บังคับ</div>
+      </div>
+      <div style="background:var(--gray-200);border-radius:20px;height:6px;overflow:hidden;">
+        <div id="uploadBar" style="width:25%;background:linear-gradient(90deg,var(--teal),var(--teal-light));height:100%;border-radius:20px;transition:width .4s;"></div>
+      </div>
+      <div style="font-size:11px;color:var(--gray-400);margin-top:6px;">หมวด A ครบ 4 รายการ + หมวด B อย่างน้อย 1 รายการ = ครบเกณฑ์ขั้นต่ำ</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(3)">← ย้อนกลับ</button>
+      <button class="btn btn-save">💾 บันทึกร่าง</button>
+      <button class="btn btn-primary" onclick="goStep(5)">ต่อไป — ประเมินความพร้อม →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 5: READINESS ═══ -->
+<div id="step-5" class="card" style="display:none">
+  <div class="card-header teal"><div class="card-header-icon">📈</div><div class="card-header-text"><h2>ขั้นตอนที่ 5 — ประเมินความพร้อมส่งออก</h2><p>ตอบตามสถานการณ์จริงเพื่อให้ สสว. ช่วยได้ตรงจุด</p></div></div>
+  <div class="card-body">
+    <div style="margin-bottom:18px">
+      <div style="font-size:12.5px;font-weight:600;color:var(--navy-mid);margin-bottom:8px">ประสบการณ์ส่งออก <span class="required">*</span></div>
+      <div class="score-options">
+        <button class="score-btn" onclick="selectScore(this)">ยังไม่เคยส่งออก</button>
+        <button class="score-btn selected" onclick="selectScore(this)">กำลังเตรียมตัว</button>
+        <button class="score-btn" onclick="selectScore(this)">ส่งออกแล้ว &lt;1 ปี</button>
+        <button class="score-btn" onclick="selectScore(this)">ส่งออก 1–3 ปี</button>
+        <button class="score-btn" onclick="selectScore(this)">ส่งออก &gt;3 ปี</button>
+      </div>
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-size:12.5px;font-weight:600;color:var(--navy-mid);margin-bottom:8px">ความพร้อมภาษาอังกฤษของทีม <span class="required">*</span></div>
+      <div class="score-options">
+        <button class="score-btn" onclick="selectScore(this)">ไม่มี</button>
+        <button class="score-btn" onclick="selectScore(this)">พอสื่อสารได้</button>
+        <button class="score-btn selected" onclick="selectScore(this)">ดี — มีผู้รับผิดชอบ</button>
+        <button class="score-btn" onclick="selectScore(this)">ดีมาก — นำเสนอได้</button>
+      </div>
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-size:12.5px;font-weight:600;color:var(--navy-mid);margin-bottom:8px">ความสามารถผลิตเพื่อการส่งออก <span class="required">*</span></div>
+      <div class="score-options">
+        <button class="score-btn" onclick="selectScore(this)">น้อยมาก (&lt;10%)</button>
+        <button class="score-btn" onclick="selectScore(this)">10–30%</button>
+        <button class="score-btn selected" onclick="selectScore(this)">30–60%</button>
+        <button class="score-btn" onclick="selectScore(this)">มากกว่า 60%</button>
+      </div>
+    </div>
+    <div class="field-group full"><div class="field"><label>ความต้องการ/ปัญหาในการเข้าตลาดต่างประเทศ <span class="required">*</span></label><textarea placeholder="เช่น ต้องการหาคู่ค้า ต้องการข้อมูลกฎระเบียบนำเข้า ต้องการพัฒนาบรรจุภัณฑ์สำหรับตลาดอาเซียน..."></textarea></div></div>
+    <div class="field-group full"><div class="field"><label>แผนธุรกิจสำหรับตลาดต่างประเทศ</label><textarea placeholder="อธิบายสั้นๆ ว่ากิจการมีแผนอย่างไรในการเจาะตลาดเป้าหมาย..."></textarea></div></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(4)">← ย้อนกลับ</button>
+      <button class="btn btn-save">💾 บันทึกร่าง</button>
+      <button class="btn btn-primary" onclick="goStep(6)">ต่อไป — ตรวจสอบและส่ง →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 6: REVIEW & SUBMIT ═══ -->
+<div id="step-6" class="card" style="display:none">
+  <div class="card-header navy"><div class="card-header-icon">✈️</div><div class="card-header-text"><h2>ขั้นตอนที่ 6 — ตรวจสอบและส่งใบสมัคร</h2><p>ทบทวนข้อมูลให้ครบก่อนยืนยัน</p></div></div>
+  <div class="card-body">
+    <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:16px;margin-bottom:16px;">
+      <div style="font-size:12px;font-weight:700;color:var(--gray-400);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;">สรุปใบสมัคร</div>
+      <div class="review-row"><div class="review-key">🔑 SME ONE ID</div><div class="review-val">SME-ONE-6700012345 <span style="color:var(--success);font-size:11px;">✓ ยืนยันแล้ว</span></div></div>
+      <div class="review-row"><div class="review-key">🏢 กิจการ</div><div class="review-val">บริษัท ตัวอย่าง เอ็กซ์พอร์ต จำกัด</div></div>
+      <div class="review-row"><div class="review-key">📍 จังหวัด / ภาค</div><div class="review-val">กรุงเทพมหานคร · ภาคกลาง</div></div>
+      <div class="review-row"><div class="review-key">🏭 กลุ่มอุตสาหกรรม</div><div class="review-val">อาหารและเครื่องดื่ม</div></div>
+      <div class="review-row"><div class="review-key">🌏 ตลาดเป้าหมาย</div><div class="review-val">🇵🇭 ฟิลิปปินส์ · 🇻🇳 เวียดนาม</div></div>
+      <div class="review-row"><div class="review-key">💰 เงื่อนไขสนับสนุน</div><div class="review-val" style="color:var(--teal);">✅ ยืนยัน (สสว. 80% / ผู้ประกอบการ 20%)</div></div>
+      <div class="review-row"><div class="review-key">🛒 Small Order Zone</div><div class="review-val" style="color:var(--gold);">✅ สมัครเข้าร่วม</div></div>
+    </div>
+
+    <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:16px;">
+      <div style="font-size:12px;font-weight:700;color:var(--gray-400);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;">สถานะเอกสาร</div>
+      <div class="doc-status-row"><div class="doc-status-name">📄 หนังสือรับรองบริษัท</div><div class="doc-ok">✓ อัปโหลดแล้ว</div></div>
+      <div class="doc-status-row"><div class="doc-status-name">📋 บอจ.5</div><div class="doc-missing">⚠ ยังไม่อัปโหลด</div></div>
+      <div class="doc-status-row"><div class="doc-status-name">🪪 บัตรประชาชนกรรมการ</div><div class="doc-missing">⚠ ยังไม่อัปโหลด</div></div>
+      <div class="doc-status-row"><div class="doc-status-name">📊 งบการเงิน 3 ปี</div><div class="doc-missing">⚠ ยังไม่อัปโหลด</div></div>
+      <div class="doc-status-row"><div class="doc-status-name">📖 แคตตาล็อกสินค้า</div><div class="doc-missing">⚠ ยังไม่อัปโหลด</div></div>
+    </div>
+
+    <div class="checklist" style="margin-bottom:20px;">
+      <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;">ยืนยันก่อนส่ง</div>
+      <label class="checkbox-item" style="border-color:var(--gray-200)"><input type="checkbox" id="consent1"><span class="checkbox-label" style="font-size:12px;">ข้าพเจ้าขอรับรองว่าข้อมูลและเอกสารที่ส่งมาทั้งหมดเป็นความจริงทุกประการ</span></label>
+      <label class="checkbox-item" style="border-color:var(--gray-200)"><input type="checkbox" id="consent2"><span class="checkbox-label" style="font-size:12px;">ข้าพเจ้ายินยอมให้ สสว. ใช้ข้อมูลเพื่อการดำเนินโครงการตาม PDPA</span></label>
+      <label class="checkbox-item" style="border-color:var(--gray-200)"><input type="checkbox" id="consent3"><span class="checkbox-label" style="font-size:12px;">ข้าพเจ้ายืนยันความพร้อมร่วมจ่าย 20% ตามเงื่อนไขโครงการ</span></label>
+      <label class="checkbox-item" style="border-color:var(--gray-200)"><input type="checkbox" id="consent4"><span class="checkbox-label" style="font-size:12px;">ข้าพเจ้ารับทราบว่าผลการคัดเลือกของ สสว. ถือเป็นที่สิ้นสุด</span></label>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(5)">← ย้อนกลับ</button>
+      <button class="btn btn-primary" style="background:linear-gradient(135deg,#1A7A4A,#22A362);box-shadow:0 4px 12px rgba(26,122,74,.3)" onclick="showSuccess()">✅ ยืนยันและส่งใบสมัคร</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="step-success" class="card" style="display:none">
+  <div class="card-body" style="text-align:center;padding:48px 24px">
+    <div style="font-size:60px;margin-bottom:14px">🎉</div>
+    <h2 style="font-size:22px;color:var(--success);margin-bottom:6px;">ส่งใบสมัครสำเร็จ!</h2>
+    <p style="color:var(--gray-600);margin-bottom:14px;">เลขที่ใบสมัคร: <strong style="color:var(--navy);font-size:18px;">SME-2568-003912</strong></p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:16px;">
+      <span class="tag tag-teal">✅ โครงการหลัก</span>
+      <span class="tag tag-gold">🛒 Small Order Zone</span>
+    </div>
+    <p style="font-size:13px;color:var(--gray-400);margin-bottom:20px;max-width:400px;margin-left:auto;margin-right:auto;">สสว. จะแจ้งผลการพิจารณาเบื้องต้นภายใน 15 วันทำการ ผ่านอีเมลและ Line ที่ให้ไว้</p>
+    <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:14px;text-align:left;max-width:420px;margin:0 auto">
+      <div class="check-row" style="margin-bottom:7px;"><span>📧</span><span>ส่งอีเมลยืนยัน → contact@company.co.th</span></div>
+      <div class="check-row" style="margin-bottom:7px;"><span>💬</span><span>แจ้งผลทาง Line: @smegateway</span></div>
+      <div class="check-row"><span>📅</span><span>ผลรอบแรก: <strong>ภายใน 15 ส.ค. 2568</strong></span></div>
+    </div>
+    <button class="btn btn-outline" style="margin:20px auto 0;display:inline-flex;" onclick="resetForm()">กลับหน้าแรก</button>
+  </div>
+</div>
+
+</div><!-- /left col -->
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="info-card">
+    <div class="info-card-header">📊 โควตาที่นั่ง</div>
+    <div class="progress-ring-wrapper">
+      <div class="quota-ring">
+        <svg width="96" height="96" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#EEF2F7" stroke-width="10"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--teal)" stroke-width="10" stroke-dasharray="263.9" stroke-dashoffset="83.6" stroke-linecap="round"/>
+        </svg>
+        <div class="quota-center"><div class="quota-num">312</div><div class="quota-of">/ 440</div></div>
+      </div>
+      <div class="quota-label">สมัครแล้ว</div>
+      <div class="quota-sub">คงเหลือ <strong style="color:var(--teal)">128 ที่นั่ง</strong></div>
+    </div>
+  </div>
+
+  <!-- SUBSIDY INFO CARD -->
+  <div class="info-card">
+    <div class="info-card-header">💰 เงื่อนไขการสนับสนุน</div>
+    <div class="info-card-body">
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <div style="flex:1;background:rgba(26,122,74,.08);border:1px solid rgba(26,122,74,.2);border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-size:22px;font-weight:800;color:var(--success);line-height:1;">80%</div>
+          <div style="font-size:10.5px;color:var(--success);font-weight:600;margin-top:3px;">สสว. สนับสนุน</div>
+        </div>
+        <div style="flex:1;background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.15);border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-size:22px;font-weight:800;color:var(--danger);line-height:1;">20%</div>
+          <div style="font-size:10.5px;color:var(--danger);font-weight:600;margin-top:3px;">ผู้ประกอบการจ่าย</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--gray-400);line-height:1.5;">ครอบคลุม: Workshop, Business Matching, Market Intelligence Report และกิจกรรมตามโครงการ</div>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">📅 ไทม์ไลน์</div>
+    <div class="info-card-body">
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-dot-col"><div class="tl-dot done"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-phase">เปิดรับสมัคร</div><div class="tl-date">1–31 ก.ค. 2568</div></div></div>
+        <div class="tl-item current"><div class="tl-dot-col"><div class="tl-dot current"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-phase">📍 กำลังรับสมัครอยู่</div><div class="tl-date">คุณอยู่ที่นี่</div></div></div>
+        <div class="tl-item"><div class="tl-dot-col"><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-phase">พิจารณาคุณสมบัติ</div><div class="tl-date">1–15 ส.ค. 2568</div></div></div>
+        <div class="tl-item"><div class="tl-dot-col"><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-phase">ประกาศผลรอบแรก</div><div class="tl-date">20 ส.ค. 2568</div></div></div>
+        <div class="tl-item"><div class="tl-dot-col"><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-phase">สัมภาษณ์/นำเสนอ</div><div class="tl-date">1–15 ก.ย. 2568</div></div></div>
+        <div class="tl-item"><div class="tl-dot-col"><div class="tl-dot"></div></div><div class="tl-content"><div class="tl-phase">ประกาศผลสุดท้าย</div><div class="tl-date">30 ก.ย. 2568</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">📞 ช่องทางสอบถาม</div>
+    <div class="info-card-body">
+      <div class="contact-row"><span>📧</span><div><strong>อีเมล</strong><br>sme.gateway@osmep.or.th</div></div>
+      <div class="contact-row"><span>📞</span><div><strong>โทร</strong><br>02-298-3000 ต่อ 234</div></div>
+      <div class="contact-row"><span>💬</span><div><strong>Line Official</strong><br>@smegateway</div></div>
+      <div class="contact-row"><span>⏰</span><div><strong>เวลาทำการ</strong><br>จ–ศ 8:30–17:00 น.</div></div>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">🏷️ กลุ่มเป้าหมาย</div>
+    <div class="info-card-body">
+      <div class="tag-group">
+        <span class="tag tag-teal">อาหาร & เครื่องดื่ม</span>
+        <span class="tag tag-teal">แฟชั่น / สิ่งทอ</span>
+        <span class="tag tag-teal">สินค้าเกษตร</span>
+        <span class="tag tag-teal">ความงาม & สุขภาพ</span>
+        <span class="tag tag-navy">บริการดิจิทัล</span>
+        <span class="tag tag-navy">หัตถกรรม</span>
+        <span class="tag tag-gold">OTOP ส่งออก</span>
+        <span class="tag tag-gold">SME พร้อม FTA</span>
+      </div>
+      <div style="font-size:11px;color:var(--gray-400);margin-top:5px;">ทุกกลุ่มอุตสาหกรรมมีสิทธิ์สมัคร</div>
+    </div>
+  </div>
+</div><!-- /sidebar -->
+
+</div><!-- /main -->
+
+<script>
+let uploadedCount = 1;
+const totalRequired = 5; // A1-A4 + B1
+
+function goStep(n) {
+  document.querySelectorAll('[id^="step-"]').forEach(el => el.style.display = 'none');
+  const target = document.getElementById('step-' + n);
+  if (target) target.style.display = 'block';
+  const items = document.querySelectorAll('.step-item');
+  const connectors = document.querySelectorAll('.step-connector');
+  items.forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    if (i + 1 < n) el.classList.add('done');
+    else if (i + 1 === n) el.classList.add('active');
+    const c = el.querySelector('.step-circle');
+    c.textContent = (i + 1 < n) ? '✓' : (i + 1);
+  });
+  connectors.forEach((el, i) => el.classList.toggle('done', i < n - 1));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function selectScore(btn) {
+  btn.closest('.score-options').querySelectorAll('.score-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function toggleConsent(boxId, checkClass) {
+  const box = document.getElementById(boxId);
+  box.classList.toggle('checked');
+}
+
+function verifyOneId() {
+  const val = document.getElementById('oneIdInput').value.trim();
+  if (val.length >= 8) {
+    document.getElementById('oneIdVerified').style.display = 'flex';
+  } else {
+    alert('กรุณากรอก SME ONE ID ให้ถูกต้อง (ตัวอย่าง: SME-ONE-6700012345)');
+  }
+}
+
+function checkConsent() {
+  const subsidyChecked = document.getElementById('cb-subsidy').classList.contains('checked');
+  if (!subsidyChecked) {
+    alert('กรุณายืนยัน ข้อ 1 เงื่อนไขการสนับสนุน 80/20 ก่อนดำเนินการต่อ');
+    return;
+  }
+  goStep(4);
+}
+
+function markUpload(id, input) {
+  if (input.files.length > 0) {
+    const item = document.getElementById(id);
+    item.classList.add('uploaded');
+    if (!item.querySelector('.upload-badge')) {
+      const b = document.createElement('div');
+      b.className = 'upload-badge';
+      b.textContent = '✓ อัปโหลดแล้ว';
+      item.appendChild(b);
+    }
+    item.querySelector('.upload-icon').textContent = '✅';
+    uploadedCount++;
+    const pct = Math.min(100, Math.round(uploadedCount / totalRequired * 100));
+    document.getElementById('uploadBar').style.width = pct + '%';
+    document.getElementById('uploadCount').textContent = uploadedCount + ' / ' + totalRequired + ' บังคับ';
+  }
+}
+
+function showSuccess() {
+  const ids = ['consent1', 'consent2', 'consent3', 'consent4'];
+  if (!ids.every(id => document.getElementById(id).checked)) {
+    alert('กรุณายืนยันการยินยอมทุกข้อก่อนส่งใบสมัคร');
+    return;
+  }
+  document.querySelectorAll('[id^="step-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('step-success').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetForm() { goStep(2); }
+</script>
+</body>
+</html>
